@@ -10,6 +10,7 @@
 //
 import Combine
 import Foundation
+import UntoldEngine
 
 /// What the viewport header controls: the interaction mode, the tool, the
 /// transform space, the shading, the projection and the camera speed. The
@@ -52,7 +53,9 @@ final class EditorViewportSettings: ObservableObject {
 
     @Published var transformSpace: TransformSpace {
         didSet {
-            defaults?.set(transformSpace.rawValue, forKey: Self.spaceKey)
+            defaults?.set(transformSpace.persistedName, forKey: Self.spaceKey)
+            // The single source of truth the gizmo system reads from.
+            gizmoTransformSpace = transformSpace
         }
     }
 
@@ -78,9 +81,12 @@ final class EditorViewportSettings: ObservableObject {
         self.defaults = defaults
         tool = defaults?.string(forKey: Self.toolKey).flatMap(TransformTool.init(rawValue:)) ?? .move
         shading = defaults?.string(forKey: Self.shadingKey).flatMap(TextureDebugOption.init(rawValue:)) ?? .lit
-        transformSpace = defaults?.string(forKey: Self.spaceKey).flatMap(TransformSpace.init(rawValue:)) ?? .world
+        transformSpace = defaults?.string(forKey: Self.spaceKey).flatMap(TransformSpace.init(persistedName:)) ?? .world
         let speed = defaults?.object(forKey: Self.cameraSpeedKey) as? Int ?? Self.defaultCameraSpeed
         cameraSpeed = Self.speedRange.contains(speed) ? speed : Self.defaultCameraSpeed
+        // The single source of truth the gizmo system reads from, set once at
+        // load; subsequent changes go through `transformSpace`'s `didSet`.
+        gizmoTransformSpace = transformSpace
     }
 
     /// The factor on the camera's fly, orbit and pan steps.

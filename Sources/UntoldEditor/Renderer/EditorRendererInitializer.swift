@@ -13,28 +13,6 @@ import CShaderTypes
 import MetalKit
 import UntoldEngine
 
-func createGizmoVertexDescriptor() -> MTLVertexDescriptor? {
-    // tell the gpu how data is organized
-    vertexDescriptor.gizmo = MDLVertexDescriptor()
-
-    vertexDescriptor.gizmo.attributes[Int(modelPassVerticesIndex.rawValue)] = MDLVertexAttribute(
-        name: MDLVertexAttributePosition,
-        format: .float4,
-        offset: 0,
-        bufferIndex: Int(modelPassVerticesIndex.rawValue)
-    )
-
-    vertexDescriptor.gizmo.layouts[Int(modelPassVerticesIndex.rawValue)] = MDLVertexBufferLayout(
-        stride: MemoryLayout<simd_float4>.stride
-    )
-
-    guard let vertexDescriptor = MTKMetalVertexDescriptorFromModelIO(vertexDescriptor.gizmo) else {
-        return nil
-    }
-
-    return vertexDescriptor
-}
-
 func createDebugVertexDescriptor() -> MTLVertexDescriptor {
     // set the vertex descriptor
     let vertexDescriptor = MTLVertexDescriptor()

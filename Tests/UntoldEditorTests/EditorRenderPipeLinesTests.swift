@@ -324,13 +324,19 @@ final class EditorRenderPipeLinesTests: XCTestCase {
         XCTAssertGreaterThan(pipelines.count, 0, "EditorDefaultPipeLines should not be empty")
     }
 
-    func test_EditorDefaultPipeLines_includesGizmoPipeline() {
+    func test_EditorDefaultPipeLines_doesNotIncludeGizmoPipeline() {
+        // The gizmo pipeline moved to the engine's `GizmoRenderExtension`
+        // (`registerGizmoPipeline(_:)`, called from `EditorRenderExtension
+        // .registerPipelines`), not the static init-block list `EditorDefaultPipeLines`
+        // returns, so `EditorRenderExtension` can gate when the pipeline is claimed by
+        // the render-graph's extension-ownership tracking instead of unconditionally.
+
         // Act
         let pipelines = EditorDefaultPipeLines()
 
         // Assert
         let hasGizmo = pipelines.contains { $0.0 == .gizmo }
-        XCTAssertTrue(hasGizmo, "EditorDefaultPipeLines should include gizmo pipeline")
+        XCTAssertFalse(hasGizmo, "EditorDefaultPipeLines should no longer include the gizmo pipeline")
     }
 
     func test_EditorDefaultPipeLines_includesDebugPipeline() {
@@ -354,20 +360,24 @@ final class EditorRenderPipeLinesTests: XCTestCase {
                                     "Editor pipelines should include default pipelines")
     }
 
-    func test_EditorDefaultPipeLines_gizmoInitBlockIsCallable() {
-        // Act
-        let pipelines = EditorDefaultPipeLines()
+    func test_registerGizmoPipeline_initBlockIsCallable() {
+        // The gizmo pipeline's init block now lives behind `registerGizmoPipeline(_:)`
+        // (engine `GizmoRenderPass.swift`), not `EditorDefaultPipeLines()`; verify it
+        // still ends up registered under `.gizmo` when called the way
+        // `EditorRenderExtension.registerPipelines` calls it — through the registry's
+        // ownership-tracked registration path, cleaned up afterward so this doesn't
+        // leave a stale, owner-less `.gizmo` entry for later tests to collide with.
+        let testOwnerID = "editorTests.registerGizmoPipeline"
+        defer { PipelineManager.shared.removePipelines(ownerID: testOwnerID) }
 
-        guard let gizmoPair = pipelines.first(where: { $0.0 == .gizmo }) else {
-            XCTFail("Gizmo pipeline should be in the list")
-            return
+        PipelineManager.shared.registerPipelines(ownerID: testOwnerID) { registry in
+            registerGizmoPipeline(registry)
         }
 
-        let initBlock = gizmoPair.1
-        let pipeline = initBlock()
+        let pipeline = PipelineManager.shared.renderPipelinesByType[.gizmo]
 
         // Assert
-        XCTAssertNotNil(pipeline, "Gizmo init block should be callable and return a pipeline")
+        XCTAssertNotNil(pipeline, "registerGizmoPipeline should register a pipeline under .gizmo")
     }
 
     func test_EditorDefaultPipeLines_debugInitBlockIsCallable() {
@@ -453,7 +463,16 @@ final class EditorRenderPipeLinesTests: XCTestCase {
     }
 
     func test_pipelineManager_canStoreEditorPipelines() {
-        // Verify that PipelineManager can store and retrieve editor pipelines
+        // Verify that PipelineManager can store and retrieve pipelines.
+        //
+        // This writes to a test-only pipeline type rather than the real `.gizmo`
+        // (which `GizmoRenderExtension`/`EditorRenderExtension` own through the
+        // registry's ownership tracking): a direct `update(rendererPipeLine:forType:)`
+        // call like this one leaves no owner recorded, and a stale, owner-less
+        // `.gizmo` entry left behind by this test would make every later attempt
+        // to register the real `.gizmo` pipeline through an extension look like an
+        // ownership conflict and get rejected.
+        let testPipelineType: RenderPipelineType = "editorTests.pipelineManagerStorage"
 
         // Act
         guard let gizmoPipeline = InitGizmoPipeline() else {
@@ -461,10 +480,10 @@ final class EditorRenderPipeLinesTests: XCTestCase {
             return
         }
 
-        PipelineManager.shared.update(rendererPipeLine: gizmoPipeline, forType: .gizmo)
+        PipelineManager.shared.update(rendererPipeLine: gizmoPipeline, forType: testPipelineType)
 
         // Assert
-        let retrievedPipeline = PipelineManager.shared.renderPipelinesByType[.gizmo]
+        let retrievedPipeline = PipelineManager.shared.renderPipelinesByType[testPipelineType]
         XCTAssertNotNil(retrievedPipeline, "PipelineManager should store gizmo pipeline")
         XCTAssertEqual(retrievedPipeline?.name, "Gizmo Pipeline",
                        "Retrieved pipeline should match stored pipeline")

@@ -9,6 +9,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //
 import Foundation
+import UntoldEngine
 
 /// The tool the viewport header offers for the selection: the gizmo it shows,
 /// or none for Select. ⌥1 to ⌥4 pick them; the letters fly the camera.

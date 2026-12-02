@@ -24,7 +24,12 @@ final class EditorRenderExtension: RenderExtension, @unchecked Sendable {
     private init() {}
 
     func registerPipelines(_ registry: RenderPipelineRegistry) {
-        registry.registerRenderPipeline(.editorGizmo, initBlock: InitGizmoPipeline)
+        // Pulls in just the engine's `.gizmo` pipeline, not `GizmoRenderExtension`
+        // itself: the editor draws the gizmo through its own pass below, gated on
+        // edit-mode/play-mode/locked-preview state, so it must not also register
+        // the engine's always-on gizmo pass (that would add a second, differently
+        // gated "untold.gizmo" render-graph pass alongside this one).
+        registerGizmoPipeline(registry)
     }
 
     func buildGraph(

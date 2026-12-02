@@ -94,6 +94,11 @@ public struct EditorView: View {
         let sharedSelectionManager = SelectionManager()
         _selectionManager = StateObject(wrappedValue: sharedSelectionManager)
         editorController = EditorController(selectionManager: sharedSelectionManager)
+        // Seams the engine's gizmo system reads/writes through, so it behaves
+        // like the editor's own former copy without the editor's types leaking
+        // into the engine.
+        gizmoSnapProvider = EditorGizmoSnapProvider()
+        gizmoHandleOverrideProvider = EditorRepresentationHandlesGizmoProvider()
         renderer = UntoldRenderer.create(configuration: .editor)
         VisionProPreviewSession.shared.renderer = renderer
         // Extensions that create pipelines must be registered after the renderer

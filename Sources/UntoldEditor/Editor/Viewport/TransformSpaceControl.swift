@@ -9,6 +9,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //
 import SwiftUI
+import UntoldEngine
 
 /// World / Local: which axes the gizmo works along.
 struct TransformSpaceControl: View {
