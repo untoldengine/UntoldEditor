@@ -11,19 +11,6 @@
 
 import UntoldEngine
 
-// MARK: Gizmo Pipeline
-
-public func InitGizmoPipeline() -> RenderPipeline? {
-    CreatePipeline(
-        vertexShader: "vertexGizmoShader",
-        fragmentShader: "fragmentGizmoShader",
-        vertexDescriptor: createGizmoVertexDescriptor(),
-        colorFormats: [renderInfo.colorPixelFormat],
-        depthFormat: renderInfo.depthPixelFormat,
-        name: "Gizmo Pipeline"
-    )
-}
-
 // MARK: Debug Pipeline
 
 public func InitDebugPipeline() -> RenderPipeline? {
@@ -39,13 +26,6 @@ public func InitDebugPipeline() -> RenderPipeline? {
     )
 }
 
-public extension RenderPipelineType {
-    static let gizmo: RenderPipelineType = "gizmo"
-    static let editorGizmo: RenderPipelineType = "untold.editor.gizmoPipeline"
-}
-
 public func EditorDefaultPipeLines() -> [(RenderPipelineType, RenderPipelineInitBlock)] {
-    DefaultPipeLines() + [
-        (.gizmo, InitGizmoPipeline),
-    ]
+    DefaultPipeLines()
 }

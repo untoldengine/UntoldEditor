@@ -17,13 +17,9 @@ var hotReload: Bool = false
 
 var selectionDelegate: SelectionDelegate?
 
-// Gizmo active
-var gizmoActive: Bool = false
-var activeHitGizmoEntity: EntityID = .invalid
-var parentEntityIdGizmo: EntityID = .invalid
-var directionHandleEntityId: EntityID = .invalid
-
-let gizmoDesiredScreenSize: Float = 75.0 // pixels
+// Gizmo active, gizmoActive, activeHitGizmoEntity, parentEntityIdGizmo,
+// directionHandleEntityId and gizmoDesiredScreenSize now live in the engine
+// (UntoldEngine's GizmoSystem); the editor reads/writes those directly.
 
 var editorColorGradeLUTPath: String?
 

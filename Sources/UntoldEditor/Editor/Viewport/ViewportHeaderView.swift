@@ -9,6 +9,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //
 import SwiftUI
+import UntoldEngine
 
 /// The 36 pt row above the Metal view: the interaction mode, the tools, the
 /// transform space and snapping, and at the right the shading, the

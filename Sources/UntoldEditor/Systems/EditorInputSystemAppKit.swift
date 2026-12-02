@@ -1047,6 +1047,8 @@
                 if hit, hitGizmoToolAxis(entityId: hitEntityId) {
                     activeHitGizmoEntity = hitEntityId
                     processGizmoAction(entityId: activeHitGizmoEntity)
+                    editorController?.activeMode = gizmoHoverMode
+                    editorController?.activeAxis = gizmoHoverAxis
                     if let rayContext = raycastContext(currentLocation: currentLocation, view: view) {
                         beginGizmoDrag(
                             ray: GizmoDragRay(
@@ -1103,6 +1105,8 @@
                     )
                 }
                 processGizmoAction(entityId: activeHitGizmoEntity)
+                editorController?.activeMode = gizmoHoverMode
+                editorController?.activeAxis = gizmoHoverAxis
                 if activeHitGizmoEntity != .invalid {
                     // While dragging a gizmo, the drag is the gizmo's alone
                     return
