@@ -245,7 +245,8 @@ final class PlaySessionStateTests: XCTestCase {
         cameraLookAt(entityId: gameCamera, eye: simd_float3(0, 2, 6), target: .zero, up: simd_float3(0, 1, 0))
         moveCameraWithInput(entityId: gameCamera, input: (w: true, a: false, s: false, d: false, q: false, e: false), speed: 1, deltaTime: 1)
         let flown = try XCTUnwrap(CameraPlacement.capture(of: gameCamera))
-        XCTAssertGreaterThan(simd_length(flown.position - flown.eye), 0.01, "flying leaves the look-at's eye behind")
+        XCTAssertGreaterThan(simd_length(flown.position - simd_float3(0, 2, 6)), 0.01, "flying moved the camera on from where it looked")
+        assertNearlyEqual(flown.eye, flown.position)
 
         cameraLookAt(entityId: gameCamera, eye: simd_float3(8, 8, 8), target: .zero, up: simd_float3(0, 1, 0))
         flown.apply(to: gameCamera)

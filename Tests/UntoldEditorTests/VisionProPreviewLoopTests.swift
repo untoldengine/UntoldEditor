@@ -174,11 +174,14 @@ final class VisionProPreviewLoopTests: XCTestCase {
         XCTAssertEqual(simd_distance(pose.eye, simd_float3(0, 0, 5)), 0, accuracy: 0.001)
         XCTAssertEqual(simd_distance(pose.forward, simd_float3(0, 0, -1)), 0, accuracy: 0.001)
 
-        // The D key: two to the right. `eye` is left behind, the pose is not.
+        // The D key: two to the right. `getCameraEye` tracks the camera's
+        // real position now, same as the pose; `target` is its own field
+        // and stays where cameraLookAt wrote it.
         moveCameraBy(entityId: camera, delU: 2, delV: 0, delN: 0)
         pose = try XCTUnwrap(VisionProPlacement.pose(of: camera))
         XCTAssertEqual(simd_distance(pose.eye, simd_float3(2, 0, 5)), 0, accuracy: 0.001)
-        XCTAssertEqual(getCameraEye(entityId: camera).x, 0, accuracy: 0.001, "what cameraLookAt wrote stays")
+        XCTAssertEqual(getCameraEye(entityId: camera).x, 2, accuracy: 0.001, "getCameraEye tracks the camera's real position too")
+        XCTAssertEqual(getCameraTarget(entityId: camera).x, 0, accuracy: 0.001, "what cameraLookAt wrote to target stays")
 
         // The mouse: a quarter turn. The W key then flies the way the pose faces.
         rotateCamera(entityId: camera, pitch: 0, yaw: .pi / 2)

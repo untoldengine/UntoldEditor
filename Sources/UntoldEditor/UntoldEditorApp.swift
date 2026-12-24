@@ -20,7 +20,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var window: NSWindow!
 
     private let appName = "Untold Engine Editor"
-    static let editorVersion = "0.26.0"
+    static let editorVersion = "0.28.0"
 
     private var projectTitleSubscription: AnyCancellable?
 

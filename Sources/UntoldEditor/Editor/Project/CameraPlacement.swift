@@ -11,9 +11,10 @@
 import simd
 import UntoldEngine
 
-/// Where a camera stands and looks, to put it back there: what its last
-/// look-at left, and its place and turn now, which flying moves on from the
-/// look-at.
+/// Where a camera stands and looks, to put it back there: its last look-at's
+/// target and up, and its place and turn now (`eye` tracks the same real
+/// position as `position`; kept as its own field for what `cameraLookAt`
+/// needs to recompute a consistent turn in `apply(to:)`).
 struct CameraPlacement: Equatable {
     var eye: simd_float3
     var target: simd_float3
