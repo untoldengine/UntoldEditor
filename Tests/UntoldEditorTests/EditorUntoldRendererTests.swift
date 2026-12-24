@@ -161,7 +161,7 @@ final class EditorUntoldRendererTests: XCTestCase {
 
     // MARK: - Fly keys and the viewport's camera
 
-    /// Where a camera is now. `getCameraEye` answers where the last look-at put it.
+    /// Where a camera is now, read straight off the component (same value `getCameraEye` answers).
     private func position(of camera: EntityID) -> simd_float3 {
         scene.get(component: CameraComponent.self, for: camera)?.localPosition ?? .zero
     }

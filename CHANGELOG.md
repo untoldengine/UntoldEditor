@@ -1,4 +1,7 @@
 # Changelog
+## v0.28.0 - 2026-12-24
+### 🚀 Features
+- [Feature] Adopt UntoldEngine's gizmo system instead of the editor's own copy (#206) (cf5a95d…)
 ## v0.26.0 - 2026-11-24
 ### 🐞 Fixes
 - [Patch] Add uniform/quad-tree/kd-tree partition mode selection to Tiles Export (#200) (613e2d6…)

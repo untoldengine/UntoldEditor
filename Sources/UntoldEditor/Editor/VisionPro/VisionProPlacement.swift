@@ -28,9 +28,8 @@ enum VisionProPlacement {
     }
 
     /// Where a camera stands and faces, from the two fields every way of
-    /// steering it writes: its position and its rotation. The camera's `eye`
-    /// and `target` are written by `cameraLookAt` alone, so the fly keys and
-    /// the mouse leave them behind. Nil for an entity that is no camera.
+    /// steering it writes: its position and its rotation. Nil for an entity
+    /// that is no camera.
     static func pose(of camera: EntityID) -> (eye: simd_float3, forward: simd_float3)? {
         guard let component = scene.get(component: CameraComponent.self, for: camera) else {
             return nil
