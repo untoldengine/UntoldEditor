@@ -365,6 +365,64 @@ final class ComponentLibraryController: ObservableObject {
         buildAndLoad()
     }
 
+    // MARK: Creating a component file
+
+    /// Writes a new Code Component source file into the project's plugins folder, turns on
+    /// "Rebuild on save" (a fresh component is pointless until its first save reloads it, and
+    /// forgetting to flip that switch is the most common "nothing happened" report), and
+    /// rebuilds. Returns the file so the caller can open it.
+    @discardableResult
+    func createComponentFile(name: String) throws -> URL {
+        guard let layout else { throw ComponentBuildError.sdkMissing }
+        let destination = layout.pluginsDirectory
+        let validated: String
+        switch NewCodeComponentValidation.validate(name, destination: destination) {
+        case let .success(name): validated = name
+        case let .failure(error): throw error
+        }
+
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+        let fileURL = destination.appendingPathComponent("\(validated).swift")
+        try NewCodeComponentTemplate.source(name: validated).write(to: fileURL, atomically: true, encoding: .utf8)
+
+        // The compiler picks the file up on its own (`ComponentSourceLocator` just walks the
+        // folder), but Xcode's project navigator only shows what the .xcodeproj lists, so it
+        // stays blind to the new file until xcodegen regenerates it from project.yml.
+        regenerateXcodeProject(in: layout.projectRoot)
+
+        rebuildOnSave = true
+        buildAndLoad()
+        return fileURL
+    }
+
+    /// Runs `xcodegen generate` in `projectRoot` so a file written straight to disk shows up in
+    /// Xcode's project navigator. Best-effort: a project without xcodegen installed, or without
+    /// a `project.yml`, still compiles and loads the new file, just without Xcode listing it.
+    private func regenerateXcodeProject(in projectRoot: URL) {
+        guard FileManager.default.fileExists(atPath: projectRoot.appendingPathComponent("project.yml").path) else { return }
+        guard let xcodegen = BuildSystem.xcodeGenPath() else {
+            Logger.logWarning(message: "[CodeComponents] xcodegen was not found, so the new file was not added to the Xcode project. Install it with: brew install xcodegen, then run xcodegen generate in the project folder.", category: "CodeComponents")
+            return
+        }
+        let process = Process()
+        process.currentDirectoryURL = projectRoot
+        process.executableURL = URL(fileURLWithPath: xcodegen)
+        process.arguments = ["generate"]
+        let pipe = Pipe()
+        process.standardOutput = pipe
+        process.standardError = pipe
+        do {
+            try process.run()
+            process.waitUntilExit()
+            if process.terminationStatus != 0 {
+                let output = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+                Logger.logWarning(message: "[CodeComponents] xcodegen failed to regenerate the Xcode project: \(output)", category: "CodeComponents")
+            }
+        } catch {
+            Logger.logWarning(message: "[CodeComponents] Could not run xcodegen: \(error.localizedDescription)", category: "CodeComponents")
+        }
+    }
+
     // MARK: Watching
 
     private func restartWatcher() {
