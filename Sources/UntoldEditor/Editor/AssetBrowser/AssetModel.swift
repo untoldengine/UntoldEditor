@@ -33,6 +33,7 @@ enum AssetCategory: String, CaseIterable {
     case materials = "Materials"
     case hdr = "HDR"
     case lut = "LUT"
+    case fonts = "Fonts"
 
     var displayName: String {
         switch self {
@@ -63,6 +64,8 @@ enum AssetCategory: String, CaseIterable {
             return "house"
         case .scripts:
             return "pencil"
+        case .fonts:
+            return "textformat"
         }
     }
 }

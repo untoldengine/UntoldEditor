@@ -57,6 +57,11 @@ extension AssetBrowserView {
                     try ctx.copy($0, to: $1, fileManager: fm)
                 }
             }
+        } else if fontSourceAssetExtensions.contains(sourceExtension) {
+            let destURL = destinationFolder.appendingPathComponent(sourceURL.lastPathComponent)
+            enqueueImport(destination: destURL, isFolder: false, batch: batch) { ctx in
+                try ctx.copy(sourceURL, to: ctx.stagingURL, fileManager: fm)
+            }
         }
     }
 
@@ -66,7 +71,9 @@ extension AssetBrowserView {
     func maybeShowBakePrompt(for importedURLs: [URL]) {
         guard !hideBakePromptAfterImport, importedURLs.count == 1, let sourceURL = importedURLs.first else { return }
         let sourceExtension = sourceURL.pathExtension.lowercased()
-        guard gaussianSourceAssetExtensions.contains(sourceExtension) || sourceAssetExtensions.contains(sourceExtension) else { return }
+        guard gaussianSourceAssetExtensions.contains(sourceExtension) || sourceAssetExtensions.contains(sourceExtension)
+            || fontSourceAssetExtensions.contains(sourceExtension)
+        else { return }
         pendingBakePrompt = BakePromptRequest(sourceURL: sourceURL)
     }
 
@@ -98,7 +105,7 @@ extension AssetBrowserView {
         }
 
         let openPanel = NSOpenPanel()
-        openPanel.allowedContentTypes = sourceAssetExtensions.union(gaussianSourceAssetExtensions).sorted().compactMap {
+        openPanel.allowedContentTypes = sourceAssetExtensions.union(gaussianSourceAssetExtensions).union(fontSourceAssetExtensions).sorted().compactMap {
             UTType(filenameExtension: $0)
         }
         openPanel.allowsMultipleSelection = true
@@ -178,7 +185,7 @@ extension AssetBrowserView {
                         try ctx.copy($0, to: $1, fileManager: fm)
                     }
                 }
-            case .scenes, .scripts:
+            case .scenes, .scripts, .fonts:
                 let destURL = categoryRoot.appendingPathComponent(sourceURL.lastPathComponent)
                 enqueueImport(destination: destURL, isFolder: false, batch: batch) { ctx in
                     try ctx.copy(sourceURL, to: ctx.stagingURL, fileManager: fm)
@@ -240,6 +247,10 @@ extension AssetBrowserView {
             openPanel.allowedContentTypes = [UTType(filenameExtension: "hdr")!, UTType(filenameExtension: "exr")!]
         case .lut:
             openPanel.allowedContentTypes = [UTType(filenameExtension: "cube")!]
+        case .fonts:
+            openPanel.allowedContentTypes = (["utex"] + fontSourceAssetExtensions.sorted()).compactMap {
+                UTType(filenameExtension: $0)
+            }
         }
 
         openPanel.canChooseDirectories = (category == .materials || category == .streamModels || category == .gaussians)

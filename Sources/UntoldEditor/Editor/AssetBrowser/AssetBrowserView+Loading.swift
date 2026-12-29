@@ -126,6 +126,16 @@ extension AssetBrowserView {
                                                             path: item,
                                                             isFolder: false))
                             }
+                        } else if category == .fonts {
+                            // The cooked atlas; its .fontmetrics.json sidecar stays hidden,
+                            // like a model's texture folder.
+                            let itemExtension = item.pathExtension.lowercased()
+                            if itemExtension == "utex" || fontSourceAssetExtensions.contains(itemExtension) {
+                                categoryAssets.append(Asset(name: item.lastPathComponent,
+                                                            category: category.rawValue,
+                                                            path: item,
+                                                            isFolder: false))
+                            }
                         }
                     }
                 }
