@@ -89,6 +89,8 @@ extension InspectorView {
             scene.remove(component: ScriptComponent.self, from: entityId)
         } else if key == ObjectIdentifier(LODComponent.self) {
             scene.remove(component: LODComponent.self, from: entityId)
+        } else if key == ObjectIdentifier(TextComponent.self) {
+            scene.remove(component: TextComponent.self, from: entityId)
         }
 
         refreshView()
