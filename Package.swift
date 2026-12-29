@@ -23,6 +23,7 @@ let package = Package(
                 .product(name: "UntoldComponentKit", package: "UntoldEngine"),
                 // The LOD chains a cook builds for its pack.
                 .product(name: "UntoldEngineMeshCook", package: "UntoldEngine"),
+                .product(name: "UntoldEngineFontCook", package: "UntoldEngine"),
             ],
             path: "Sources/UntoldEditor",
             exclude: [

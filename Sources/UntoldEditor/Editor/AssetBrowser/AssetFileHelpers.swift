@@ -20,6 +20,10 @@ let runtimeAnimationAssetExtensions: Set<String> = [runtimeAssetExtension, "unto
 let allRuntimeAssetExtensions = runtimeModelAssetExtensions.union(runtimeAnimationAssetExtensions)
 private let runtimeTextureFolderNames = ["Textures", "textures"]
 let sourceAssetExtensions: Set<String> = ["usd", "usda", "usdc", "usdz", "blend"]
+/// A font CoreText can open, cooked into an SDF atlas (`.utex` + `.fontmetrics.json`) by
+/// `UntoldFontCooker`. Kept apart from `sourceAssetExtensions` since it dispatches to its
+/// own importer/cooker, not `importSourceAsset`/`export-untold`.
+let fontSourceAssetExtensions: Set<String> = ["ttf", "otf", "ttc"]
 private let streamModelResourceFolderNames = ["tile_exports", "tile_export", "Textures", "textures"]
 private let materialTextureExtensions: Set<String> = ["png", "jpg", "jpeg", "tif", "tiff"]
 

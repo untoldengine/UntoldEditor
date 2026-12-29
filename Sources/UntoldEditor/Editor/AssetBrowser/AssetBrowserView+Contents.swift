@@ -57,7 +57,7 @@ extension AssetBrowserView {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(.editorTextSecondary)
             if isResources {
-                Text("Drop in a .blend, USD, .ply, or .spz source, or use Import above. Right-click a source to cook it into a Model, Animation, or Tiled Stream Model — the result lands in GameData.")
+                Text("Drop in a .blend, USD, .ply, .spz, or font (.ttf/.otf/.ttc) source, or use Import above. Right-click a source to cook it into a Model, Animation, Tiled Stream Model, or font atlas — the result lands in GameData.")
                     .font(.system(size: 12))
                     .foregroundColor(.editorTextTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -204,6 +204,12 @@ extension AssetBrowserView {
                             } label: {
                                 Label("Cook to .untoldgs…", systemImage: "sparkles")
                             }
+                        } else if fontSourceAssetExtensions.contains(pathExtension) {
+                            Button {
+                                requestFontCook(of: [asset.path])
+                            } label: {
+                                Label("Cook to font atlas…", systemImage: "textformat")
+                            }
                         } else if sourceAssetExtensions.contains(pathExtension) {
                             // A source kept in the project after import: convert it again
                             // with fresh options. A source still sitting where the legacy
@@ -322,6 +328,7 @@ extension AssetBrowserView {
                         let allowedExtensions: Set<String> = Set(["utex", "png", "jpg", "jpeg", "hdr", "exr", "cube", "tif", "tiff", "ply", "spz", "untoldgs", "json", "uscript", "remotestream"])
                             .union(categoryRuntimeExtensions)
                             .union(sourceAssetExtensions)
+                            .union(fontSourceAssetExtensions)
                         guard allowedExtensions.contains(itemExtension) else { return nil }
 
                         let sourceFolder = allRuntimeAssetExtensions.contains(itemExtension)

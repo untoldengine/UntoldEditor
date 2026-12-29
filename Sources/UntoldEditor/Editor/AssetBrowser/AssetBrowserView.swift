@@ -76,6 +76,10 @@ struct AssetBrowserView: View {
     /// and a request always carries sources (`GaussianCookRequest.init?(sources:)`).
     @State var pendingGaussianCook: GaussianCookRequest?
     @State var gaussianCookSettings = GaussianCookSettings()
+    /// The font cook sheet's item: the `.ttf`/`.otf`/`.ttc` of the row whose "Cook to font
+    /// atlas…" was chosen.
+    @State var pendingFontCook: FontCookRequest?
+    @State var fontCookSettings = FontCookSettings()
     /// Post-import nudge offering to cook a freshly imported Resources source right away
     /// (see `importSourcesIntoResources`). App-wide "don't show again" preference, not
     /// per-project -- it's a one-time onboarding nudge.
@@ -313,6 +317,9 @@ struct AssetBrowserView: View {
         }
         .sheet(item: $pendingTilesExport) { request in
             tilesExportSheet(for: request)
+        }
+        .sheet(item: $pendingFontCook) { request in
+            fontCookSheet(for: request)
         }
         .sheet(item: $pendingGaussianCook) { request in
             GaussianCookSheet(
