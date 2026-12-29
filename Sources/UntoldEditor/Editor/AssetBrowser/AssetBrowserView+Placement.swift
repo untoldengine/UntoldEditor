@@ -125,8 +125,10 @@ extension AssetBrowserView {
                 return
             }
 
-            // Add the animation to the entity
-            setEntityAnimations(entityId: entityId, filename: runtimeFilename, withExtension: withExtension, name: filename)
+            // Add the animation to the entity. `activate: false`: dropping a clip never
+            // changes playback on its own; pick the active clip in the Animation inspector
+            // or with `changeAnimation` from code.
+            setEntityAnimations(entityId: entityId, filename: runtimeFilename, withExtension: withExtension, name: filename, activate: false)
 
             // Store the animation file URL in the component
             for targetEntityId in editorAnimationBindingTargetEntities(for: entityId) {
