@@ -36,8 +36,25 @@ extension EditorView {
         }
     }
 
+    /// The Metal view, letterboxed to a phone aspect ratio while the toolbar's build
+    /// target is iOS -- so screen-space content (a Text component's HUD anchor) renders
+    /// at roughly the aspect ratio it will actually ship at, not whatever shape the
+    /// editor's own window happens to be.
+    @ViewBuilder
+    private var devicePreviewedMetalView: some View {
+        if let aspectRatio = devicePreviewSettings.aspectRatio(for: buildTargetSettings.target) {
+            ZStack {
+                Color.editorPanelBackground
+                EditorSceneView(renderer: renderer!)
+                    .aspectRatio(aspectRatio, contentMode: .fit)
+            }
+        } else {
+            EditorSceneView(renderer: renderer!)
+        }
+    }
+
     private var editorMetalView: some View {
-        EditorSceneView(renderer: renderer!)
+        devicePreviewedMetalView
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             // Asset rows dropped on the Metal view. The MTKView registers no drag
             // types, so AppKit hands the drop to the SwiftUI host and this modifier;

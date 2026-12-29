@@ -86,6 +86,7 @@ public struct EditorView: View {
     @State var dropStatusIsError = false
     @ObservedObject var buildTargetSettings = EditorBuildTargetSettings.shared
     @ObservedObject var viewportSettings = EditorViewportSettings.shared
+    @ObservedObject var devicePreviewSettings = DevicePreviewSettings.shared
     @ObservedObject var visionProPreview = VisionProPreviewSession.shared
 
     var renderer: UntoldRenderer?
