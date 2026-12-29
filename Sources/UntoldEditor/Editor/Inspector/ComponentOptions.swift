@@ -91,6 +91,15 @@ var availableComponents_Editor: [ComponentOption_Editor] = [
             }
         )
     }),
+    ComponentOption_Editor(id: getComponentId(for: TextComponent.self), name: "Text Component", type: TextComponent.self, view: { selectedId, _, refreshView in
+        AnyView(
+            Group {
+                if let entityId = selectedId {
+                    TextEditorView(entityId: entityId, refreshView: refreshView)
+                }
+            }
+        )
+    }),
     ComponentOption_Editor(id: getComponentId(for: KineticComponent.self), name: "Kinetic Component", type: KineticComponent.self, view: { selectedId, _, refreshView in
         AnyView(
             Group {
