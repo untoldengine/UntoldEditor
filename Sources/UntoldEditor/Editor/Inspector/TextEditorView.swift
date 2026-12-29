@@ -119,7 +119,7 @@ struct TextEditorView: View {
             get: { textComponent.placementMode == .screenSpace },
             set: { isScreenSpace in
                 if isScreenSpace {
-                    setEntityTextScreenPosition(entityId: entityId, position: textComponent.screenPosition)
+                    setEntityTextScreenPosition(entityId: entityId, anchor: textComponent.screenAnchor, offset: textComponent.screenOffset)
                 } else {
                     textComponent.placementMode = .worldSpace
                 }
@@ -127,21 +127,40 @@ struct TextEditorView: View {
             }
         ))
         .toggleStyle(.checkbox)
-        .help("A HUD label pinned at a fixed pixel position, unaffected by the camera -- instead of a billboard that lives at the entity's world-space transform.")
+        .help("A HUD label anchored to a point on screen, unaffected by the camera -- instead of a billboard that lives at the entity's world-space transform.")
 
         if textComponent.placementMode == .screenSpace {
+            HStack(spacing: 8) {
+                Text("Anchor")
+                    .font(.system(size: 11))
+                    .foregroundColor(.editorTextSecondary)
+                    .frame(width: 64, alignment: .leading)
+                Picker("", selection: Binding(
+                    get: { textComponent.screenAnchor },
+                    set: { newAnchor in
+                        setEntityTextScreenPosition(entityId: entityId, anchor: newAnchor, offset: textComponent.screenOffset)
+                        refreshView()
+                    }
+                )) {
+                    ForEach(TextScreenAnchor.allCases, id: \.self) { anchor in
+                        Text(anchor.editorDisplayName).tag(anchor)
+                    }
+                }
+                .labelsHidden()
+            }
+
             HStack(spacing: 10) {
-                TextInputNumberView(label: "X", value: Binding(
-                    get: { textComponent.screenPosition.x },
+                TextInputNumberView(label: "Offset X", value: Binding(
+                    get: { textComponent.screenOffset.x },
                     set: { newX in
-                        setEntityTextScreenPosition(entityId: entityId, position: simd_float2(newX, textComponent.screenPosition.y))
+                        setEntityTextScreenPosition(entityId: entityId, anchor: textComponent.screenAnchor, offset: simd_float2(newX, textComponent.screenOffset.y))
                         refreshView()
                     }
                 ))
-                TextInputNumberView(label: "Y", value: Binding(
-                    get: { textComponent.screenPosition.y },
+                TextInputNumberView(label: "Offset Y", value: Binding(
+                    get: { textComponent.screenOffset.y },
                     set: { newY in
-                        setEntityTextScreenPosition(entityId: entityId, position: simd_float2(textComponent.screenPosition.x, newY))
+                        setEntityTextScreenPosition(entityId: entityId, anchor: textComponent.screenAnchor, offset: simd_float2(textComponent.screenOffset.x, newY))
                         refreshView()
                     }
                 ))
@@ -164,6 +183,22 @@ struct TextEditorView: View {
                 }
             ))
             .labelsHidden()
+        }
+    }
+}
+
+private extension TextScreenAnchor {
+    var editorDisplayName: String {
+        switch self {
+        case .topLeft: "Top Left"
+        case .topCenter: "Top Center"
+        case .topRight: "Top Right"
+        case .centerLeft: "Center Left"
+        case .center: "Center"
+        case .centerRight: "Center Right"
+        case .bottomLeft: "Bottom Left"
+        case .bottomCenter: "Bottom Center"
+        case .bottomRight: "Bottom Right"
         }
     }
 }
