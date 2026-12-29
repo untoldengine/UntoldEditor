@@ -51,8 +51,10 @@ final class EditorPlaybackSettings: ObservableObject {
 
     @Published var useSceneCameraDuringPlay: Bool = false
     /// Whether the keys and the mouse steer the game's camera while playing,
-    /// as they steer the editor's while editing. On until it is switched off:
-    /// a game that steers its camera itself wants it off. Kept across launches.
+    /// as they steer the editor's while editing. Off until it is switched on:
+    /// WASD defaults to driving gameplay rather than also flying the viewport
+    /// camera, since both read the same `InputSystem.shared.keyState`. Kept
+    /// across launches.
     @Published var steersCameraWhilePlaying: Bool {
         didSet {
             defaults?.set(steersCameraWhilePlaying, forKey: Self.steersCameraKey)
@@ -68,7 +70,7 @@ final class EditorPlaybackSettings: ObservableObject {
     /// `defaults` nil keeps nothing, for tests.
     init(defaults: UserDefaults?) {
         self.defaults = defaults
-        steersCameraWhilePlaying = defaults?.object(forKey: Self.steersCameraKey) as? Bool ?? true
+        steersCameraWhilePlaying = defaults?.object(forKey: Self.steersCameraKey) as? Bool ?? false
     }
 
     /// Whether the viewport stays on the editor's camera while playing. While
