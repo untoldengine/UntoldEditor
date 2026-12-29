@@ -24,8 +24,10 @@ private func onAddAnimation_Editor(entityId: EntityID, url: URL) {
     let runtimeFilename = runtimeAssetFilenameForLoading(url)
     let withExtension = url.pathExtension
 
-    setEntityAnimations(entityId: entityId, filename: runtimeFilename, withExtension: withExtension, name: filename)
-    // changeAnimation(entityId: entityId, name: filename)
+    // `activate: false`: assigning a clip, first or later, never changes playback on its
+    // own. Pick the active clip with the radio button below, or with `changeAnimation` from
+    // code.
+    setEntityAnimations(entityId: entityId, filename: runtimeFilename, withExtension: withExtension, name: filename, activate: false)
 
     for targetEntityId in editorAnimationBindingTargetEntities(for: entityId) {
         guard let animationComponent = scene.get(component: AnimationComponent.self, for: targetEntityId) else {
@@ -46,10 +48,21 @@ struct AnimationEditorView: View {
     var body: some View {
         // List of currently linked animations
         let animationClips: [String] = getAllAnimationClips(entityId: entityId)
+        let activeClip = getCurrentAnimationName(entityId: entityId)
 
         List {
             ForEach(animationClips, id: \.self) { animation in
                 HStack {
+                    Button(action: {
+                        changeAnimation(entityId: entityId, name: animation)
+                        refreshView()
+                    }) {
+                        Image(systemName: animation == activeClip ? "checkmark.circle.fill" : "circle")
+                            .foregroundColor(animation == activeClip ? .editorAccent : .editorTextTertiary)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    .help("Play this animation")
+
                     Text(animation) // Display animation name
                     Spacer()
                     Button(action: {
