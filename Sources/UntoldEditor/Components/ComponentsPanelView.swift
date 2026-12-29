@@ -19,6 +19,9 @@ struct ComponentsPanelView: View {
     @ObservedObject private var controller = ComponentLibraryController.shared
     @State private var showsCompilerOutput = false
     @State private var creationError: String?
+    @State private var showsNewComponentSheet = false
+    @State private var newComponentName = ""
+    @State private var newComponentError: String?
 
     var body: some View {
         ScrollView {
@@ -37,6 +40,14 @@ struct ComponentsPanelView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(Color.editorBackground)
+        .sheet(isPresented: $showsNewComponentSheet) {
+            NewCodeComponentSheet(
+                name: $newComponentName,
+                errorMessage: newComponentError,
+                onCreate: createNewComponent,
+                onCancel: { showsNewComponentSheet = false }
+            )
+        }
     }
 
     // MARK: Header
@@ -50,6 +61,12 @@ struct ComponentsPanelView: View {
                 .font(.system(size: 11))
                 .disabled(controller.layout == nil)
                 .help("Recompile and reload when a Swift file in the plugins folder or a plugin package's editor sources changes.")
+            panelButton("New Component", icon: "plus") {
+                newComponentName = ""
+                newComponentError = nil
+                showsNewComponentSheet = true
+            }
+            .disabled(controller.layout?.pluginsDirectoryExists != true)
             panelButton("Build", icon: "hammer") { controller.buildAndLoad() }
                 .disabled(controller.layout == nil || controller.phase == .building)
             panelButton("Open in Xcode", icon: "chevron.left.forwardslash.chevron.right") { openProjectInXcode() }
@@ -288,6 +305,16 @@ struct ComponentsPanelView: View {
         ]
         if let target = candidates.first(where: { FileManager.default.fileExists(atPath: $0.path) }) {
             NSWorkspace.shared.open(target)
+        }
+    }
+
+    private func createNewComponent() {
+        do {
+            let fileURL = try controller.createComponentFile(name: newComponentName)
+            showsNewComponentSheet = false
+            _ = ComponentCompiler.run("/usr/bin/xed", [fileURL.path])
+        } catch {
+            newComponentError = error.localizedDescription
         }
     }
 
