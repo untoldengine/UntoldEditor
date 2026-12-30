@@ -104,6 +104,10 @@ final class EditorViewportHostView: NSView {
         }
         guard let window else { return }
 
+        // AppKit only dispatches .mouseMoved events once a window opts in; without this,
+        // InputSystem's mouseX/mouseY (and anything hover-dependent built on them, e.g.
+        // updateButtons) never update from a plain hover during Play, only from a drag.
+        window.acceptsMouseMovedEvents = true
         InputSystem.shared.setupGestureRecognizers(view: self)
         // A window that stops being key sends no more key or button releases.
         resignKeyObserver = NotificationCenter.default.addObserver(
@@ -133,8 +137,9 @@ final class EditorViewportHostView: NSView {
         takeKeyboardOnHover()
     }
 
-    override func mouseMoved(with _: NSEvent) {
+    override func mouseMoved(with event: NSEvent) {
         takeKeyboardOnHover()
+        InputSystem.shared.canvasMouseMoved(event, in: metalView)
     }
 
     /// The pointer over the canvas brings the keyboard to it, so the keys fly

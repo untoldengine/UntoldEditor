@@ -210,6 +210,19 @@
             ViewportCameras.steered
         }
 
+        /// Tracks the pointer's absolute position over the canvas, in the same top-left-origin,
+        /// y-down pixel space `renderInfo.viewPort` uses once `currentScreenPointerPosition()`
+        /// flips it -- the piece hover-dependent input (hitTestImage, updateButtons) needs and
+        /// that was missing: everywhere else in this file, mouseX/mouseY is only ever `+=`'d by
+        /// a drag's delta (see `leftMouseDragged`), never set to an absolute position, so a
+        /// plain hover (no button held) left it stuck wherever the last drag ended.
+        func canvasMouseMoved(_ event: NSEvent, in view: NSView) {
+            let location = view.convert(event.locationInWindow, from: nil)
+            let scale = Float(view.window?.backingScaleFactor ?? 1)
+            mouseX = Float(location.x) * scale
+            mouseY = Float(location.y) * scale
+        }
+
         func canvasLeftMouseDown(_ event: NSEvent, at location: NSPoint) {
             syncModifiers(from: event)
             leftMouseDown(event)
