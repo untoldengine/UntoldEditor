@@ -35,7 +35,7 @@ struct BakePromptSheet: View {
             Text("Imported to Resources")
                 .font(.headline)
 
-            Text("\u{201C}\(sourceURL.lastPathComponent)\u{201D} has been imported into Resources. To cook it as a runtime asset (a Model, Animation, Tiled Stream Model, or Font), right-click it and choose a cook option.")
+            Text("\u{201C}\(sourceURL.lastPathComponent)\u{201D} has been imported into Resources. To cook it as a runtime asset (a Model, Animation, Tiled Stream Model, Font, or Image), right-click it and choose a cook option.")
                 .font(.system(size: 12))
                 .foregroundColor(.editorTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)

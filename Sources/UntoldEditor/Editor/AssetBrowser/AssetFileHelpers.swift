@@ -24,6 +24,12 @@ let sourceAssetExtensions: Set<String> = ["usd", "usda", "usdc", "usdz", "blend"
 /// `UntoldFontCooker`. Kept apart from `sourceAssetExtensions` since it dispatches to its
 /// own importer/cooker, not `importSourceAsset`/`export-untold`.
 let fontSourceAssetExtensions: Set<String> = ["ttf", "otf", "ttc"]
+/// A sprite source `texbake.py` can bake into a `.utex`, for `ImageComponent`/`ButtonComponent`
+/// (see `setEntityImage`/`setEntityButton`). Kept apart from `materialTextureExtensions`
+/// (which stays a raw PNG/JPG until a model cook's ASTC step touches it): the same extensions,
+/// but this set drives the Resources/right-click cook flow (`AssetBrowserView+ImageCook.swift`),
+/// separate from the material texture slot flow.
+let imageSourceAssetExtensions: Set<String> = ["png", "jpg", "jpeg", "tga", "bmp"]
 private let streamModelResourceFolderNames = ["tile_exports", "tile_export", "Textures", "textures"]
 private let materialTextureExtensions: Set<String> = ["png", "jpg", "jpeg", "tif", "tiff"]
 

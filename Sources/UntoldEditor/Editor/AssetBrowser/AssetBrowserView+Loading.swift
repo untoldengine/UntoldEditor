@@ -136,6 +136,16 @@ extension AssetBrowserView {
                                                             path: item,
                                                             isFolder: false))
                             }
+                        } else if category == .images {
+                            // The cooked sprite; a raw source still sitting here too (legacy
+                            // layout, same as models/fonts).
+                            let itemExtension = item.pathExtension.lowercased()
+                            if itemExtension == "utex" || imageSourceAssetExtensions.contains(itemExtension) {
+                                categoryAssets.append(Asset(name: item.lastPathComponent,
+                                                            category: category.rawValue,
+                                                            path: item,
+                                                            isFolder: false))
+                            }
                         }
                     }
                 }

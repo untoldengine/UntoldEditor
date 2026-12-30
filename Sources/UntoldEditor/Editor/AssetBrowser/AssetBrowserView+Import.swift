@@ -57,7 +57,7 @@ extension AssetBrowserView {
                     try ctx.copy($0, to: $1, fileManager: fm)
                 }
             }
-        } else if fontSourceAssetExtensions.contains(sourceExtension) {
+        } else if fontSourceAssetExtensions.contains(sourceExtension) || imageSourceAssetExtensions.contains(sourceExtension) {
             let destURL = destinationFolder.appendingPathComponent(sourceURL.lastPathComponent)
             enqueueImport(destination: destURL, isFolder: false, batch: batch) { ctx in
                 try ctx.copy(sourceURL, to: ctx.stagingURL, fileManager: fm)
@@ -72,7 +72,7 @@ extension AssetBrowserView {
         guard !hideBakePromptAfterImport, importedURLs.count == 1, let sourceURL = importedURLs.first else { return }
         let sourceExtension = sourceURL.pathExtension.lowercased()
         guard gaussianSourceAssetExtensions.contains(sourceExtension) || sourceAssetExtensions.contains(sourceExtension)
-            || fontSourceAssetExtensions.contains(sourceExtension)
+            || fontSourceAssetExtensions.contains(sourceExtension) || imageSourceAssetExtensions.contains(sourceExtension)
         else { return }
         pendingBakePrompt = BakePromptRequest(sourceURL: sourceURL)
     }
@@ -105,7 +105,7 @@ extension AssetBrowserView {
         }
 
         let openPanel = NSOpenPanel()
-        openPanel.allowedContentTypes = sourceAssetExtensions.union(gaussianSourceAssetExtensions).union(fontSourceAssetExtensions).sorted().compactMap {
+        openPanel.allowedContentTypes = sourceAssetExtensions.union(gaussianSourceAssetExtensions).union(fontSourceAssetExtensions).union(imageSourceAssetExtensions).sorted().compactMap {
             UTType(filenameExtension: $0)
         }
         openPanel.allowsMultipleSelection = true
@@ -185,7 +185,7 @@ extension AssetBrowserView {
                         try ctx.copy($0, to: $1, fileManager: fm)
                     }
                 }
-            case .scenes, .scripts, .fonts:
+            case .scenes, .scripts, .fonts, .images:
                 let destURL = categoryRoot.appendingPathComponent(sourceURL.lastPathComponent)
                 enqueueImport(destination: destURL, isFolder: false, batch: batch) { ctx in
                     try ctx.copy(sourceURL, to: ctx.stagingURL, fileManager: fm)
@@ -249,6 +249,10 @@ extension AssetBrowserView {
             openPanel.allowedContentTypes = [UTType(filenameExtension: "cube")!]
         case .fonts:
             openPanel.allowedContentTypes = (["utex"] + fontSourceAssetExtensions.sorted()).compactMap {
+                UTType(filenameExtension: $0)
+            }
+        case .images:
+            openPanel.allowedContentTypes = (["utex"] + imageSourceAssetExtensions.sorted()).compactMap {
                 UTType(filenameExtension: $0)
             }
         }
