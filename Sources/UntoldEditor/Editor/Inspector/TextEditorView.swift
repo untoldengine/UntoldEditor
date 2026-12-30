@@ -115,11 +115,24 @@ struct TextEditorView: View {
 
         colorRow(for: textComponent)
 
+        // Applies in both placement modes -- which point of the label's own bounding box
+        // (advance width x ascent+descent) lands on screenPoint (screen-space) or the
+        // entity's position (world-space billboard).
+        screenPointPicker(label: "Local Point", current: textComponent.localPoint) { newLocalPoint in
+            setTextLocalPoint(entityId: entityId, newLocalPoint)
+            refreshView()
+        }
+
         Toggle("Screen-space (HUD)", isOn: Binding(
             get: { textComponent.placementMode == .screenSpace },
             set: { isScreenSpace in
                 if isScreenSpace {
-                    setEntityTextScreenPosition(entityId: entityId, anchor: textComponent.screenAnchor, offset: textComponent.screenOffset)
+                    setEntityTextScreenPosition(
+                        entityId: entityId,
+                        screenPoint: textComponent.screenPoint,
+                        offset: textComponent.screenOffset,
+                        localPoint: textComponent.localPoint
+                    )
                 } else {
                     textComponent.placementMode = .worldSpace
                 }
@@ -127,44 +140,60 @@ struct TextEditorView: View {
             }
         ))
         .toggleStyle(.checkbox)
-        .help("A HUD label anchored to a point on screen, unaffected by the camera -- instead of a billboard that lives at the entity's world-space transform.")
+        .help("A HUD label pinned to a point on screen, unaffected by the camera -- instead of a billboard that lives at the entity's world-space transform.")
 
         if textComponent.placementMode == .screenSpace {
-            HStack(spacing: 8) {
-                Text("Anchor")
-                    .font(.system(size: 11))
-                    .foregroundColor(.editorTextSecondary)
-                    .frame(width: 64, alignment: .leading)
-                Picker("", selection: Binding(
-                    get: { textComponent.screenAnchor },
-                    set: { newAnchor in
-                        setEntityTextScreenPosition(entityId: entityId, anchor: newAnchor, offset: textComponent.screenOffset)
-                        refreshView()
-                    }
-                )) {
-                    ForEach(TextScreenAnchor.allCases, id: \.self) { anchor in
-                        Text(anchor.editorDisplayName).tag(anchor)
-                    }
-                }
-                .labelsHidden()
+            screenPointPicker(label: "Screen Point", current: textComponent.screenPoint) { newScreenPoint in
+                setEntityTextScreenPosition(
+                    entityId: entityId,
+                    screenPoint: newScreenPoint,
+                    offset: textComponent.screenOffset,
+                    localPoint: textComponent.localPoint
+                )
+                refreshView()
             }
 
             HStack(spacing: 10) {
                 TextInputNumberView(label: "Offset X", value: Binding(
                     get: { textComponent.screenOffset.x },
                     set: { newX in
-                        setEntityTextScreenPosition(entityId: entityId, anchor: textComponent.screenAnchor, offset: simd_float2(newX, textComponent.screenOffset.y))
+                        setEntityTextScreenPosition(
+                            entityId: entityId,
+                            screenPoint: textComponent.screenPoint,
+                            offset: simd_float2(newX, textComponent.screenOffset.y),
+                            localPoint: textComponent.localPoint
+                        )
                         refreshView()
                     }
                 ))
                 TextInputNumberView(label: "Offset Y", value: Binding(
                     get: { textComponent.screenOffset.y },
                     set: { newY in
-                        setEntityTextScreenPosition(entityId: entityId, anchor: textComponent.screenAnchor, offset: simd_float2(textComponent.screenOffset.x, newY))
+                        setEntityTextScreenPosition(
+                            entityId: entityId,
+                            screenPoint: textComponent.screenPoint,
+                            offset: simd_float2(textComponent.screenOffset.x, newY),
+                            localPoint: textComponent.localPoint
+                        )
                         refreshView()
                     }
                 ))
             }
+        }
+    }
+
+    private func screenPointPicker(label: String, current: ScreenPoint, onSelect: @escaping (ScreenPoint) -> Void) -> some View {
+        HStack(spacing: 8) {
+            Text(label)
+                .font(.system(size: 11))
+                .foregroundColor(.editorTextSecondary)
+                .frame(width: 64, alignment: .leading)
+            Picker("", selection: Binding(get: { current }, set: onSelect)) {
+                ForEach(ScreenPoint.allCases, id: \.self) { point in
+                    Text(point.editorDisplayName).tag(point)
+                }
+            }
+            .labelsHidden()
         }
     }
 
@@ -187,7 +216,7 @@ struct TextEditorView: View {
     }
 }
 
-private extension TextScreenAnchor {
+private extension ScreenPoint {
     var editorDisplayName: String {
         switch self {
         case .topLeft: "Top Left"
