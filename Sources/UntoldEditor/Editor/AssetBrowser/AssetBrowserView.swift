@@ -80,6 +80,8 @@ struct AssetBrowserView: View {
     /// atlas…" was chosen.
     @State var pendingFontCook: FontCookRequest?
     @State var fontCookSettings = FontCookSettings()
+    @State var pendingImageCook: ImageCookRequest?
+    @State var imageCookSettings = ImageCookSettings()
     /// Post-import nudge offering to cook a freshly imported Resources source right away
     /// (see `importSourcesIntoResources`). App-wide "don't show again" preference, not
     /// per-project -- it's a one-time onboarding nudge.
@@ -320,6 +322,9 @@ struct AssetBrowserView: View {
         }
         .sheet(item: $pendingFontCook) { request in
             fontCookSheet(for: request)
+        }
+        .sheet(item: $pendingImageCook) { request in
+            imageCookSheet(for: request)
         }
         .sheet(item: $pendingGaussianCook) { request in
             GaussianCookSheet(

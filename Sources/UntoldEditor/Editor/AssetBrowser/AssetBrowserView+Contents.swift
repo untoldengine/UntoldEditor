@@ -57,7 +57,7 @@ extension AssetBrowserView {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(.editorTextSecondary)
             if isResources {
-                Text("Drop in a .blend, USD, .ply, .spz, or font (.ttf/.otf/.ttc) source, or use Import above. Right-click a source to cook it into a Model, Animation, Tiled Stream Model, or font atlas — the result lands in GameData.")
+                Text("Drop in a .blend, USD, .ply, .spz, font (.ttf/.otf/.ttc), or image (.png/.jpg/.tga/.bmp) source, or use Import above. Right-click a source to cook it into a Model, Animation, Tiled Stream Model, font atlas, or sprite — the result lands in GameData.")
                     .font(.system(size: 12))
                     .foregroundColor(.editorTextTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -210,6 +210,12 @@ extension AssetBrowserView {
                             } label: {
                                 Label("Cook to font atlas…", systemImage: "textformat")
                             }
+                        } else if imageSourceAssetExtensions.contains(pathExtension) {
+                            Button {
+                                requestImageCook(of: [asset.path])
+                            } label: {
+                                Label("Cook to .utex (Image)…", systemImage: "photo")
+                            }
                         } else if sourceAssetExtensions.contains(pathExtension) {
                             // A source kept in the project after import: convert it again
                             // with fresh options. A source still sitting where the legacy
@@ -329,6 +335,7 @@ extension AssetBrowserView {
                             .union(categoryRuntimeExtensions)
                             .union(sourceAssetExtensions)
                             .union(fontSourceAssetExtensions)
+                            .union(imageSourceAssetExtensions)
                         guard allowedExtensions.contains(itemExtension) else { return nil }
 
                         let sourceFolder = allRuntimeAssetExtensions.contains(itemExtension)
