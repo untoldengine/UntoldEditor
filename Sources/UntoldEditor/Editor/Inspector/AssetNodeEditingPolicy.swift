@@ -100,6 +100,8 @@ func canShowComponentInInspector(componentType: Any.Type, for entityId: EntityID
             || key == ObjectIdentifier(SpotLightComponent.self)
             || key == ObjectIdentifier(AreaLightComponent.self)
             || key == ObjectIdentifier(TextComponent.self)
+            || key == ObjectIdentifier(ImageComponent.self)
+            || key == ObjectIdentifier(ButtonComponent.self)
     }
 
     if isDerivedAssetNode(entityId) {
@@ -129,6 +131,8 @@ func canAddComponentFromInspector(componentType: Any.Type, to entityId: EntityID
                     || key == ObjectIdentifier(SpotLightComponent.self)
                     || key == ObjectIdentifier(AreaLightComponent.self)
                     || key == ObjectIdentifier(TextComponent.self)
+                    || key == ObjectIdentifier(ImageComponent.self)
+                    || key == ObjectIdentifier(ButtonComponent.self)
             )
     }
 

@@ -9,7 +9,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 //
 
-import AppKit
 import simd
 import SwiftUI
 import UntoldEngine
@@ -113,12 +112,15 @@ struct TextEditorView: View {
             }
         ))
 
-        colorRow(for: textComponent)
+        ColorPickerRow(label: "Color", color: textComponent.color) { newColor in
+            updateTextColor(entityId: entityId, color: newColor)
+            refreshView()
+        }
 
         // Applies in both placement modes -- which point of the label's own bounding box
         // (advance width x ascent+descent) lands on screenPoint (screen-space) or the
         // entity's position (world-space billboard).
-        screenPointPicker(label: "Local Point", current: textComponent.localPoint) { newLocalPoint in
+        ScreenPointPickerRow(label: "Local Point", current: textComponent.localPoint) { newLocalPoint in
             setTextLocalPoint(entityId: entityId, newLocalPoint)
             refreshView()
         }
@@ -143,7 +145,7 @@ struct TextEditorView: View {
         .help("A HUD label pinned to a point on screen, unaffected by the camera -- instead of a billboard that lives at the entity's world-space transform.")
 
         if textComponent.placementMode == .screenSpace {
-            screenPointPicker(label: "Screen Point", current: textComponent.screenPoint) { newScreenPoint in
+            ScreenPointPickerRow(label: "Screen Point", current: textComponent.screenPoint) { newScreenPoint in
                 setEntityTextScreenPosition(
                     entityId: entityId,
                     screenPoint: newScreenPoint,
@@ -181,65 +183,4 @@ struct TextEditorView: View {
             }
         }
     }
-
-    private func screenPointPicker(label: String, current: ScreenPoint, onSelect: @escaping (ScreenPoint) -> Void) -> some View {
-        HStack(spacing: 8) {
-            Text(label)
-                .font(.system(size: 11))
-                .foregroundColor(.editorTextSecondary)
-                .frame(width: 64, alignment: .leading)
-            Picker("", selection: Binding(get: { current }, set: onSelect)) {
-                ForEach(ScreenPoint.allCases, id: \.self) { point in
-                    Text(point.editorDisplayName).tag(point)
-                }
-            }
-            .labelsHidden()
-        }
-    }
-
-    private func colorRow(for textComponent: TextComponent) -> some View {
-        HStack(spacing: 8) {
-            Text("Color")
-                .font(.system(size: 11))
-                .foregroundColor(.editorTextSecondary)
-                .frame(width: 64, alignment: .leading)
-            Spacer()
-            ColorPicker("", selection: Binding(
-                get: { colorFromSimd(textComponent.color) },
-                set: { newColor in
-                    updateTextColor(entityId: entityId, color: simdFromColor(newColor))
-                    refreshView()
-                }
-            ))
-            .labelsHidden()
-        }
-    }
-}
-
-private extension ScreenPoint {
-    var editorDisplayName: String {
-        switch self {
-        case .topLeft: "Top Left"
-        case .topCenter: "Top Center"
-        case .topRight: "Top Right"
-        case .centerLeft: "Center Left"
-        case .center: "Center"
-        case .centerRight: "Center Right"
-        case .bottomLeft: "Bottom Left"
-        case .bottomCenter: "Bottom Center"
-        case .bottomRight: "Bottom Right"
-        }
-    }
-}
-
-/// `ColorPicker` writes a SwiftUI `Color` back; `updateTextColor` needs `simd_float4`.
-/// `UntoldEngine.simdFromColor` does the same conversion but isn't public, so this mirrors
-/// it rather than duplicating `NSColor`'s device-RGB extraction behavior differently.
-private func simdFromColor(_ color: Color) -> simd_float4 {
-    var red: CGFloat = 0
-    var green: CGFloat = 0
-    var blue: CGFloat = 0
-    var alpha: CGFloat = 1
-    NSColor(color).usingColorSpace(.deviceRGB)?.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-    return simd_float4(Float(red), Float(green), Float(blue), Float(alpha))
 }
