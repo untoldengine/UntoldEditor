@@ -100,6 +100,24 @@ var availableComponents_Editor: [ComponentOption_Editor] = [
             }
         )
     }),
+    ComponentOption_Editor(id: getComponentId(for: ImageComponent.self), name: "Image Component", type: ImageComponent.self, view: { selectedId, _, refreshView in
+        AnyView(
+            Group {
+                if let entityId = selectedId {
+                    ImageEditorView(entityId: entityId, refreshView: refreshView)
+                }
+            }
+        )
+    }),
+    ComponentOption_Editor(id: getComponentId(for: ButtonComponent.self), name: "Button Component", type: ButtonComponent.self, view: { selectedId, _, refreshView in
+        AnyView(
+            Group {
+                if let entityId = selectedId {
+                    ButtonEditorView(entityId: entityId, refreshView: refreshView)
+                }
+            }
+        )
+    }),
     ComponentOption_Editor(id: getComponentId(for: KineticComponent.self), name: "Kinetic Component", type: KineticComponent.self, view: { selectedId, _, refreshView in
         AnyView(
             Group {
