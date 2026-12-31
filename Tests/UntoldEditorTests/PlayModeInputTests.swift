@@ -128,6 +128,7 @@ final class PlayModeInputTests: XCTestCase {
     }
 
     func test_whilePlaying_theGamesCameraIsSteered() {
+        playback.steersCameraWhilePlaying = true
         play()
 
         XCTAssertEqual(ViewportCameras.steered, gameCamera)
@@ -135,19 +136,20 @@ final class PlayModeInputTests: XCTestCase {
     }
 
     func test_whilePlaying_withTheSteeringOff_theGameSteersItsCameraAlone() {
-        playback.steersCameraWhilePlaying = false
         play()
 
-        XCTAssertNil(ViewportCameras.steered)
+        XCTAssertNil(ViewportCameras.steered, "off by default: WASD drives gameplay, not the viewport camera")
     }
 
     func test_whilePlayingOnTheEditorsCamera_thatOneIsSteered() {
+        playback.steersCameraWhilePlaying = true
         play(onTheEditorCamera: true)
 
         XCTAssertEqual(ViewportCameras.steered, editorCamera)
     }
 
     func test_aPausedSession_isStillPlay() {
+        playback.steersCameraWhilePlaying = true
         play()
         gameMode = false
 
@@ -156,21 +158,22 @@ final class PlayModeInputTests: XCTestCase {
         XCTAssertEqual(ViewportCameras.steered, gameCamera)
     }
 
-    func test_theSteering_isOnUntilItIsSwitchedOff_andTheChoiceIsKept() throws {
+    func test_theSteering_isOffUntilItIsSwitchedOn_andTheChoiceIsKept() throws {
         let suite = "PlayModeInputTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
 
         let settings = EditorPlaybackSettings(defaults: defaults)
-        XCTAssertTrue(settings.steersCameraWhilePlaying)
+        XCTAssertFalse(settings.steersCameraWhilePlaying)
 
-        settings.steersCameraWhilePlaying = false
-        XCTAssertFalse(EditorPlaybackSettings(defaults: defaults).steersCameraWhilePlaying)
+        settings.steersCameraWhilePlaying = true
+        XCTAssertTrue(EditorPlaybackSettings(defaults: defaults).steersCameraWhilePlaying)
     }
 
     // MARK: - The keys and the mouse while playing
 
     func test_aRightDrag_looksAroundWithTheGamesCamera_andLeavesTheEditorsAlone() throws {
+        playback.steersCameraWhilePlaying = true
         play()
         let editorBefore = try XCTUnwrap(place(of: editorCamera))
         let gameBefore = try XCTUnwrap(place(of: gameCamera))
@@ -184,6 +187,7 @@ final class PlayModeInputTests: XCTestCase {
     }
 
     func test_aRightDragWithShift_pansTheGamesCamera() {
+        playback.steersCameraWhilePlaying = true
         play()
         InputSystem.shared.keyState.shiftPressed = true
         let before = position(of: gameCamera)
@@ -194,6 +198,7 @@ final class PlayModeInputTests: XCTestCase {
     }
 
     func test_theWheel_steersTheGamesCamera_andLeavesTheEditorsAlone() throws {
+        playback.steersCameraWhilePlaying = true
         play()
         EditorNavigationSettings.shared.style = .blender
         let editorBefore = try XCTUnwrap(place(of: editorCamera))
