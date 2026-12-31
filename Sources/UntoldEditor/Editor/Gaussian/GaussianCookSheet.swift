@@ -43,10 +43,63 @@ struct GaussianCookSheet: View {
 
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                 GridRow {
+                    Text("Tiling")
+                    Picker("", selection: $settings.tilingMode) {
+                        ForEach(GaussianTilingMode.allCases) { mode in
+                            Text(mode.label).tag(mode)
+                        }
+                    }
+                    .labelsHidden()
+                    .help("Splits a large capture into many .untoldgs tiles plus a streaming manifest, instead of one file, so GeometryStreamingSystem can load/unload them by camera distance (see docs/Architecture/tilebasedstreaming.md). Mutually exclusive with progressive tiers below -- a tile is single-resolution.")
+                }
+                if settings.tilingMode == .uniformGrid {
+                    GridRow {
+                        Text("Tile size")
+                        TextField("10", value: $settings.tileSize, format: .number)
+                            .frame(width: 80)
+                    }
+                    .help("World-space size of one cubic tile, in metres.")
+                    GridRow {
+                        Text("Tile margin")
+                        TextField("0", value: $settings.tileMargin, format: .number)
+                            .frame(width: 80)
+                    }
+                    .help("Grows a splat's inclusion test by this many metres in every direction, so a splat near a tile boundary lands in both neighbours -- avoids a seam when one unloads. 0 hard-cuts at the grid plane.")
+                }
+                if settings.tilingMode == .octree {
+                    GridRow {
+                        Text("Target splats/leaf")
+                        TextField("50000", value: $settings.octreeTargetSplatsPerLeaf, format: .number)
+                            .frame(width: 80)
+                    }
+                    .help("Stops subdividing a node once its splat count is at or under this.")
+                    GridRow {
+                        Text("Max depth")
+                        TextField("8", value: $settings.octreeMaxDepth, format: .number)
+                            .frame(width: 80)
+                    }
+                    .help("Hard depth cap regardless of splat count, to bound a degenerate near-coincident cluster.")
+                }
+                if settings.tilingMode != .off {
+                    GridRow {
+                        Text("Streaming radius")
+                        HStack(spacing: 10) {
+                            TextField("auto", value: $settings.tileStreamingRadius, format: .number)
+                                .frame(width: 80)
+                            Text("Unload radius")
+                            TextField("auto", value: $settings.tileUnloadRadius, format: .number)
+                                .frame(width: 80)
+                        }
+                    }
+                    .help("Distance at which a tile begins loading / is torn down. Blank keeps the baker's own default (1.5x/2x the tile size, or the leaf's half-extent for octree tiles).")
+                }
+                GridRow {
                     Text("Progressive tiers")
                     Stepper(value: $settings.levelCount, in: 1 ... 4) {
                         Text("\(settings.levelCount)")
                     }
+                    .disabled(settings.tilingMode != .off)
+                    .help(settings.tilingMode == .off ? "" : "Not available while tiling: a tile is already single-resolution.")
                 }
                 GridRow {
                     Text("Spherical harmonics")
@@ -164,6 +217,13 @@ struct GaussianCookSheet: View {
         }
         .padding(20)
         .frame(width: 440)
+        .onChange(of: settings.tilingMode) { _, newMode in
+            // The tiled cook path ignores levelCount entirely, but a stale "4" sitting in the
+            // disabled stepper would misleadingly suggest 4 progressive tiers are still coming.
+            if newMode != .off {
+                settings.levelCount = 1
+            }
+        }
         .task(id: sourceURLs) {
             // .ply: a header-only read, cheap however large the capture. .spz has no
             // header-only count (the point count lives inside the gzip payload), so this

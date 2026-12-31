@@ -42,10 +42,16 @@ func gaussianCookSheetTitle(for urls: [URL]) -> String {
     urls.isEmpty ? "Select .ply/.spz files to cook" : "Cook \(gaussianCookSheetSourceName(for: urls)) to .untoldgs"
 }
 
-/// Whether the Cook button does anything: at least one source, and a positive scale (zero
-/// collapses the capture, negative mirrors it).
+/// Whether the Cook button does anything: at least one source, a positive scale (zero
+/// collapses the capture, negative mirrors it), and -- while tiling -- a positive tile size
+/// (uniform grid) or a positive leaf target (octree), since either degenerates the partition.
 func gaussianCookSheetCanCook(sourceURLs: [URL], settings: GaussianCookSettings) -> Bool {
-    !sourceURLs.isEmpty && settings.scale > 0
+    guard !sourceURLs.isEmpty, settings.scale > 0 else { return false }
+    switch settings.tilingMode {
+    case .off: return true
+    case .uniformGrid: return settings.tileSize > 0
+    case .octree: return settings.octreeTargetSplatsPerLeaf > 0 && settings.octreeMaxDepth > 0
+    }
 }
 
 /// Caption under the budget row: what the budget does to the source's splats, or that
