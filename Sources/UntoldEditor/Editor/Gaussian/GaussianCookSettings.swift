@@ -45,6 +45,41 @@ struct GaussianCookSettings: Equatable {
     /// of at least `UntoldGSFormat.coarseLevelsAutomaticMinimumChunks` chunks.
     var coarseLevels: GaussianCoarseLevelChoice = .automatic
 
+    /// `.off` (default) cooks a single `.untoldgs` (optionally progressive, `levelCount`
+    /// tiers). Either tiling mode instead splits the capture into many `.untoldgs` tiles plus
+    /// a streaming manifest, mutually exclusive with progressive tiers -- a tile is
+    /// deliberately single-resolution (see issue #1450).
+    var tilingMode: GaussianTilingMode = .off
+    /// Uniform grid only: world-space size of one cubic tile, in metres.
+    var tileSize: Float = 10
+    /// Uniform grid only: grows a splat's inclusion test by this many metres in every
+    /// direction, so a splat near a tile boundary lands in both neighbouring tiles. 0 (default)
+    /// hard-cuts at the grid plane.
+    var tileMargin: Float = 0
+    /// `nil` keeps the baker's own default (1.5x `tileSize`, or 1.5x a leaf's half-extent for
+    /// octree tiles).
+    var tileStreamingRadius: Float?
+    /// `nil` keeps the baker's own default (2x `tileSize`, or 2x a leaf's half-extent for
+    /// octree tiles).
+    var tileUnloadRadius: Float?
+    /// Octree only: stop subdividing a node once its splat count is at or under this.
+    var octreeTargetSplatsPerLeaf: Int = 50000
+    /// Octree only: hard depth cap regardless of splat count.
+    var octreeMaxDepth: Int = 8
+
+    /// `GaussianTileBakeOptions` for either tiling mode; meaningless while `tilingMode == .off`.
+    var tileOptions: GaussianTileBakeOptions {
+        var options = GaussianTileBakeOptions()
+        options.partitioningMode = tilingMode == .octree ? .octree : .uniformGrid
+        options.tileSize = tileSize
+        options.margin = tileMargin
+        options.streamingRadius = tileStreamingRadius
+        options.unloadRadius = tileUnloadRadius
+        options.octreeTargetSplatsPerLeaf = octreeTargetSplatsPerLeaf
+        options.octreeMaxDepth = octreeMaxDepth
+        return options
+    }
+
     /// Options without recentering: the up-axis rotation and scale only.
     var cookOptions: UntoldGSCookOptions {
         cookOptions(recenteringBounds: nil)
@@ -74,6 +109,24 @@ struct GaussianCookSettings: Equatable {
         }
         options.transform = transform
         return options
+    }
+}
+
+/// The cook sheet's tiling choice: a single file, or a uniform grid/octree of
+/// `.untoldgs` tiles plus a streaming manifest (`bakeGaussianSplatTiles`).
+enum GaussianTilingMode: String, CaseIterable, Identifiable {
+    case off
+    case uniformGrid
+    case octree
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .off: "Single file"
+        case .uniformGrid: "Tiled (uniform grid)"
+        case .octree: "Tiled (octree)"
+        }
     }
 }
 
